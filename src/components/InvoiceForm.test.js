@@ -1,5 +1,6 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import '@testing-library/jest-dom/extend-expect';
 import InvoiceForm from './InvoiceForm';
 
 test('renders InvoiceForm and checks for basic elements', () => {
@@ -30,11 +31,9 @@ test('allows entering bill to information', () => {
 });
 
 test('allows adding and removing items', () => {
-  render(<InvoiceForm />);
+  const { container } = render(<InvoiceForm />);
 
   // Initial item should be there
-  // We can look for inputs.
-
   let itemNames = screen.getAllByPlaceholderText('Item name');
   expect(itemNames).toHaveLength(1);
 
@@ -46,13 +45,12 @@ test('allows adding and removing items', () => {
   expect(itemNames).toHaveLength(2);
 
   // Remove item (click delete button of the second item)
-  const deleteButtons = screen.getAllByRole('button');
-  // There should be multiple buttons (Review Invoice, Add Item, Delete item 1, Delete item 2)
-  // We need to find the specific delete buttons. They have the class 'btn-danger'.
-  const deleteItemButtons = deleteButtons.filter(btn => btn.classList.contains('btn-danger'));
-  expect(deleteItemButtons).toHaveLength(2);
+  // The delete button is an SVG with class 'btn-danger'.
+  const deleteButtons = container.getElementsByClassName('btn-danger');
+  expect(deleteButtons.length).toBe(2);
 
-  userEvent.click(deleteItemButtons[1]);
+  // Click the second one
+  userEvent.click(deleteButtons[1]);
 
   itemNames = screen.getAllByPlaceholderText('Item name');
   expect(itemNames).toHaveLength(1);
@@ -104,4 +102,31 @@ test('calculates total correctly', async () => {
   //    const subTotalContainer = screen.getByText(/Subtotal:/i).parentElement;
   //    expect(subTotalContainer).toHaveTextContent(/20\.00/);
   // });
+});
+
+test('calculates total correctly with multiple items', () => {
+  render(<InvoiceForm />);
+
+  // Add a second item
+  const addItemButton = screen.getByText(/Add Item/i);
+  fireEvent.click(addItemButton);
+
+  const quantityInputs = screen.getAllByLabelText('quantity');
+  const priceInputs = screen.getAllByLabelText('price');
+
+  expect(quantityInputs.length).toBe(2);
+  expect(priceInputs.length).toBe(2);
+
+  // Set Item 1: 10.00
+  fireEvent.change(priceInputs[0], { target: { value: '10.00' } });
+  fireEvent.change(quantityInputs[0], { target: { value: '1' } });
+
+  // Set Item 2: 20.00
+  fireEvent.change(priceInputs[1], { target: { value: '20.00' } });
+  fireEvent.change(quantityInputs[1], { target: { value: '1' } });
+
+  const subTotalLabel = screen.getByText(/^Subtotal:$/);
+  const subTotalValue = subTotalLabel.nextSibling;
+
+  expect(subTotalValue).toHaveTextContent(/30.00/);
 });
