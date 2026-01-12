@@ -63,30 +63,25 @@ class InvoiceForm extends React.Component {
     this.state.items.push(items);
     this.setState(this.state.items);
   }
-  handleCalculateTotal() {
+  handleCalculateTotal = () => {
     var items = this.state.items;
     var subTotal = 0;
 
-    items.map(function(items) {
-      subTotal = parseFloat(subTotal + (parseFloat(items.price).toFixed(2) * parseInt(items.quantity))).toFixed(2)
+    items.forEach(function(item) {
+      subTotal += parseFloat(item.price) * parseInt(item.quantity);
     });
+
+    subTotal = parseFloat(subTotal).toFixed(2);
+    var taxAmmount = parseFloat(parseFloat(subTotal) * (this.state.taxRate / 100)).toFixed(2);
+    var discountAmmount = parseFloat(parseFloat(subTotal) * (this.state.discountRate / 100)).toFixed(2);
+    var total = (subTotal - discountAmmount + parseFloat(taxAmmount)).toFixed(2);
 
     this.setState({
-      subTotal: parseFloat(subTotal).toFixed(2)
-    }, () => {
-      this.setState({
-        taxAmmount: parseFloat(parseFloat(subTotal) * (this.state.taxRate / 100)).toFixed(2)
-      }, () => {
-        this.setState({
-          discountAmmount: parseFloat(parseFloat(subTotal) * (this.state.discountRate / 100)).toFixed(2)
-        }, () => {
-          this.setState({
-            total: ((subTotal - this.state.discountAmmount) + parseFloat(this.state.taxAmmount))
-          });
-        });
-      });
+      subTotal,
+      taxAmmount,
+      discountAmmount,
+      total
     });
-
   };
   onItemizedItemEdit(evt) {
     var item = {
@@ -103,14 +98,12 @@ class InvoiceForm extends React.Component {
       }
       return items;
     });
-    this.setState({items: newItems});
-    this.handleCalculateTotal();
+    this.setState({items: newItems}, this.handleCalculateTotal);
   };
   editField = (event) => {
     this.setState({
       [event.target.name]: event.target.value
-    });
-    this.handleCalculateTotal();
+    }, this.handleCalculateTotal);
   };
   onCurrencyChange = (selectedOption) => {
     this.setState(selectedOption);
