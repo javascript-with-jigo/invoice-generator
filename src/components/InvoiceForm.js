@@ -64,12 +64,11 @@ const InvoiceForm = () => {
     handleCalculateTotal();
   }, [handleCalculateTotal]);
 
-  const handleRowDel = (item) => {
-    const updatedItems = items.filter(i => i.id !== item.id);
-    setItems(updatedItems);
-  };
+  const handleRowDel = useCallback((item) => {
+    setItems(prevItems => prevItems.filter(i => i.id !== item.id));
+  }, []);
 
-  const handleAddEvent = () => {
+  const handleAddEvent = useCallback(() => {
     const id = (+new Date() + Math.floor(Math.random() * 999999)).toString(36);
     const newItem = {
       id: id,
@@ -78,23 +77,22 @@ const InvoiceForm = () => {
       description: '',
       quantity: 1
     };
-    setItems([...items, newItem]);
-  };
+    setItems(prevItems => [...prevItems, newItem]);
+  }, []);
 
-  const onItemizedItemEdit = (evt) => {
+  const onItemizedItemEdit = useCallback((evt) => {
     const item = {
       id: evt.target.id,
       name: evt.target.name,
       value: evt.target.value
     };
-    const newItems = items.map(i => {
+    setItems(prevItems => prevItems.map(i => {
       if (i.id.toString() === item.id.toString()) {
         return { ...i, [item.name]: item.value };
       }
       return i;
-    });
-    setItems(newItems);
-  };
+    }));
+  }, []);
 
   const editField = (event) => {
     setState({
