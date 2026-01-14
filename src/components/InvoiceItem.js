@@ -5,7 +5,7 @@ import Button from 'react-bootstrap/Button';
 import { BiTrash } from "react-icons/bi";
 import EditableField from './EditableField';
 
-const InvoiceItem = (props) => {
+const InvoiceItem = React.memo((props) => {
   var onItemizedItemEdit = props.onItemizedItemEdit;
   var currency = props.currency;
   var rowDel = props.onRowDel;
@@ -32,9 +32,9 @@ const InvoiceItem = (props) => {
       <Button className="fw-bold" onClick={props.onRowAdd}>Add Item</Button>
     </div>
   );
-};
+});
 
-const ItemRow = (props) => {
+const ItemRow = React.memo((props) => {
   const onDelEvent = () => {
     props.onDelEvent(props.item);
   }
@@ -116,6 +116,6 @@ const ItemRow = (props) => {
       </td>
     </tr>
   );
-};
+});
 
 export default InvoiceItem;
