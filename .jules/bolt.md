@@ -5,3 +5,7 @@
 ## 2025-02-12 - Nested setState Calls vs Single Update
 **Learning:** The `handleCalculateTotal` method was chaining 4 `setState` calls using callbacks. This forces multiple render cycles and is inefficient.
 **Action:** Calculate all derived values first, then update the state in a single `setState` call. This batches the update and triggers only one re-render.
+
+## 2025-02-12 - Optimizing ItemRow Re-renders
+**Learning:** To optimize `ItemRow` re-renders in `InvoiceForm`, handlers must use functional state updates (e.g. `setItems(prev => ...)`) within `useCallback` to maintain stable references, allowing `React.memo` to function correctly. Without this, the handler functions change on every render because they depend on `items`, causing `React.memo` to fail.
+**Action:** Use functional updates in `setState` to minimize dependencies in `useCallback` when passing handlers to memoized child components.

@@ -34,7 +34,7 @@ const InvoiceItem = (props) => {
   );
 };
 
-const ItemRow = (props) => {
+const ItemRow = React.memo((props) => {
   const onDelEvent = () => {
     props.onDelEvent(props.item);
   }
@@ -116,6 +116,6 @@ const ItemRow = (props) => {
       </td>
     </tr>
   );
-};
+});
 
 export default InvoiceItem;
