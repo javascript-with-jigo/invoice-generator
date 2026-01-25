@@ -5,3 +5,7 @@
 ## 2025-02-12 - Nested setState Calls vs Single Update
 **Learning:** The `handleCalculateTotal` method was chaining 4 `setState` calls using callbacks. This forces multiple render cycles and is inefficient.
 **Action:** Calculate all derived values first, then update the state in a single `setState` call. This batches the update and triggers only one re-render.
+
+## 2025-02-12 - Derived State in useEffect
+**Learning:** Found that `subTotal` and other derived values were calculated in a `useEffect` that called `setState`. This caused an extra render cycle for every update.
+**Action:** Move derived state calculations directly into the render body or use `useMemo` to memoize them. This removes the extra render cycle and simplifies the code.
