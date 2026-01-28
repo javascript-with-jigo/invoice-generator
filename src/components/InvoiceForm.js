@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useMemo } from 'react';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import Row from 'react-bootstrap/Row';
 import Col from 'react-bootstrap/Col';
@@ -23,12 +23,8 @@ const InvoiceForm = () => {
     billFromEmail: '',
     billFromAddress: '',
     notes: '',
-    total: '0.00',
-    subTotal: '0.00',
     taxRate: '',
-    taxAmmount: '0.00',
     discountRate: '',
-    discountAmmount: '0.00'
   });
   const [items, setItems] = useState([
     {
@@ -40,29 +36,27 @@ const InvoiceForm = () => {
     }
   ]);
 
-  const handleCalculateTotal = useCallback(() => {
+  const subTotal = useMemo(() => {
     let subTotal = 0;
 
     items.forEach(item => {
       subTotal += parseFloat(item.price) * parseInt(item.quantity);
     });
 
-    const taxAmmount = parseFloat(subTotal * (state.taxRate / 100));
-    const discountAmmount = parseFloat(subTotal * (state.discountRate / 100));
-    const total = (subTotal - discountAmmount + taxAmmount);
+    return subTotal.toFixed(2);
+  }, [items]);
 
-    setState(prevState => ({
-      ...prevState,
-      subTotal: subTotal.toFixed(2),
-      taxAmmount: taxAmmount.toFixed(2),
-      discountAmmount: discountAmmount.toFixed(2),
-      total: total.toFixed(2)
-    }));
-  }, [items, state.taxRate, state.discountRate]);
+  const taxAmmount = useMemo(() => {
+    return (parseFloat(subTotal) * (state.taxRate / 100)).toFixed(2);
+  }, [subTotal, state.taxRate]);
 
-  useEffect(() => {
-    handleCalculateTotal();
-  }, [handleCalculateTotal]);
+  const discountAmmount = useMemo(() => {
+    return (parseFloat(subTotal) * (state.discountRate / 100)).toFixed(2);
+  }, [subTotal, state.discountRate]);
+
+  const total = useMemo(() => {
+    return (parseFloat(subTotal) - parseFloat(discountAmmount) + parseFloat(taxAmmount)).toFixed(2);
+  }, [subTotal, discountAmmount, taxAmmount]);
 
   const handleRowDel = (item) => {
     const updatedItems = items.filter(i => i.id !== item.id);
@@ -109,7 +103,6 @@ const InvoiceForm = () => {
 
   const openModal = (event) => {
     event.preventDefault();
-    handleCalculateTotal();
     setState({ ...state, isOpen: true });
   };
 
@@ -164,14 +157,14 @@ const InvoiceForm = () => {
                   <span className="fw-bold">Subtotal:
                   </span>
                   <span>{state.currency}
-                    {state.subTotal}</span>
+                    {subTotal}</span>
                 </div>
                 <div className="d-flex flex-row align-items-start justify-content-between mt-2">
                   <span className="fw-bold">Discount:</span>
                   <span>
                     <span className="small ">({state.discountRate || 0}%)</span>
                     {state.currency}
-                    {state.discountAmmount || 0}</span>
+                    {discountAmmount || 0}</span>
                 </div>
                 <div className="d-flex flex-row align-items-start justify-content-between mt-2">
                   <span className="fw-bold">Tax:
@@ -179,7 +172,7 @@ const InvoiceForm = () => {
                   <span>
                     <span className="small ">({state.taxRate || 0}%)</span>
                     {state.currency}
-                    {state.taxAmmount || 0}</span>
+                    {taxAmmount || 0}</span>
                 </div>
                 <hr/>
                 <div className="d-flex flex-row align-items-start justify-content-between" style={{
@@ -188,7 +181,7 @@ const InvoiceForm = () => {
                   <span className="fw-bold">Total:
                   </span>
                   <span className="fw-bold">{state.currency}
-                    {state.total || 0}</span>
+                    {total || 0}</span>
                 </div>
               </Col>
             </Row>
@@ -200,7 +193,7 @@ const InvoiceForm = () => {
         <Col md={4} lg={3}>
           <div className="sticky-top pt-md-3 pt-xl-4">
             <Button variant="primary" type="submit" className="d-block w-100">Review Invoice</Button>
-            <InvoiceModal showModal={state.isOpen} closeModal={closeModal} info={state} items={items} currency={state.currency} subTotal={state.subTotal} taxAmmount={state.taxAmmount} discountAmmount={state.discountAmmount} total={state.total}/>
+            <InvoiceModal showModal={state.isOpen} closeModal={closeModal} info={state} items={items} currency={state.currency} subTotal={subTotal} taxAmmount={taxAmmount} discountAmmount={discountAmmount} total={total}/>
             <Form.Group className="mb-3">
               <Form.Label className="fw-bold">Currency:</Form.Label>
               <Form.Select onChange={event => onCurrencyChange({currency: event.target.value})} className="btn btn-light my-1" aria-label="Change Currency">
