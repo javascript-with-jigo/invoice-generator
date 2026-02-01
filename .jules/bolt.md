@@ -5,3 +5,11 @@
 ## 2025-02-12 - Nested setState Calls vs Single Update
 **Learning:** The `handleCalculateTotal` method was chaining 4 `setState` calls using callbacks. This forces multiple render cycles and is inefficient.
 **Action:** Calculate all derived values first, then update the state in a single `setState` call. This batches the update and triggers only one re-render.
+
+## 2025-02-12 - Derived State vs UseEffect
+**Learning:** Found `subTotal` and other totals stored in state and updated via `useEffect` whenever items changed. This caused an extra render cycle on every update (Update Items -> Render -> UseEffect -> SetState -> Render).
+**Action:** Removed derived values from state and used `useMemo` to calculate them during the render pass. This eliminates the second render and simplifies the component logic.
+
+## 2025-02-12 - OpenSSL Legacy Provider
+**Learning:** React Scripts commands failed with `ERR_OSSL_EVP_UNSUPPORTED` due to Node version compatibility.
+**Action:** Use `export NODE_OPTIONS=--openssl-legacy-provider` before running `npm start` or `npm build`.
