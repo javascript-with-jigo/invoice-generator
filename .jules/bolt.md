@@ -5,3 +5,7 @@
 ## 2025-02-12 - Nested setState Calls vs Single Update
 **Learning:** The `handleCalculateTotal` method was chaining 4 `setState` calls using callbacks. This forces multiple render cycles and is inefficient.
 **Action:** Calculate all derived values first, then update the state in a single `setState` call. This batches the update and triggers only one re-render.
+
+## 2025-02-12 - List Optimization with Memo and Callbacks
+**Learning:** Optimizing list re-renders requires both `React.memo` on the list item component AND stable references for all props passed to it. In `InvoiceForm`, passing handlers that depended on the changing `items` state defeated memoization because the handlers were recreated on every render.
+**Action:** Use `useCallback` with functional state updates (e.g., `setItems(prev => ...)`) to remove state dependencies from handlers, ensuring they remain stable references and allowing `React.memo` to work effectively.
