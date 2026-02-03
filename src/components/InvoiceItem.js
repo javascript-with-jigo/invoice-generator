@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import Table from 'react-bootstrap/Table';
 import Button from 'react-bootstrap/Button';
@@ -34,7 +34,7 @@ const InvoiceItem = (props) => {
   );
 };
 
-const ItemRow = (props) => {
+const ItemRow = memo((props) => {
   const onDelEvent = () => {
     props.onDelEvent(props.item);
   }
@@ -116,6 +116,6 @@ const ItemRow = (props) => {
       </td>
     </tr>
   );
-};
+});
 
 export default InvoiceItem;
